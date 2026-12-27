@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About · Forma Image Composition</title>
+  <meta name="description" content="Learn how to combine a scene and a subject in Forma, choose a 3D reconstruction mode and export your work.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwNzY5NTciLz4KICA8cGF0aCBkPSJNNyAxOUExMiAxMiAwIDAgMSAxOSA3djEySDdabTE0IDBBMTIgMTIgMCAwIDEgMzMgN3YxMloiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNyAzM1YyMWgxMkExMiAxMiAwIDAgMSA3IDMzWiIgZmlsbD0iI2MzZmE4ZiIvPgo8L3N2Zz4K">
+  <style>
+*{box-sizing:border-box}
+:root{--ink:#152e2b;--teal:#076957;--muted:#526964;--line:#dce4e0}
+body{margin:0;background:#fff;color:var(--ink);font:1rem Arial,Helvetica,sans-serif}
+a,button{color:inherit;text-decoration:none;font-weight:600;transition:background-color .18s,color .18s}
+a:hover,button:hover,h1 span{color:var(--teal)}
+button{cursor:pointer;font:inherit;font-weight:600;border:none;background:transparent}
+:focus-visible{outline:3px solid #305deb;outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,.brand,.primary,.toolbar,.caption,footer,.repos a,.actions,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:0 32px;height:76px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.5625rem;letter-spacing:-.048em;gap:11px}
+.subtitle{margin-left:12px;padding:5px 22px;border-left:1px solid var(--line);color:var(--muted);font-size:.9375rem}
+nav{margin-left:auto;font-size:.9rem}
+nav a{padding:10px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.25rem,5vw,3.875rem);letter-spacing:-.05em;line-height:1.04}
+p{font-size:1.125rem;line-height:1.65;color:var(--muted);margin:14px 0}
+.actions{justify-content:flex-start;gap:26px;flex-wrap:wrap}
+.primary{display:inline-flex;justify-content:center;background:var(--teal);color:white;border-radius:13px;min-height:50px;padding:0 30px}
+.primary:hover{background:#034c3f;color:white}
+.home{display:grid;grid-template-columns:1fr 1.06fr;align-items:center;gap:6%;min-height:calc(100svh - 76px);width:min(88%,1190px);margin:auto;padding:44px 0}
+small{font:bold .8125rem monospace;text-transform:uppercase;letter-spacing:1.7px;color:var(--teal)}
+.intro h1{font-size:clamp(3rem,5.75vw,5.125rem);margin:20px 0;line-height:1}
+.intro p{max-width:43ch;margin-bottom:31px}
+.more{color:var(--teal);padding:12px 0}
+.more:hover,footer a:hover,nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.demo{border:1px solid var(--line);border-radius:22px;box-shadow:0 15px 45px #183e3410;overflow:hidden;min-width:0}
+.toolbar,.caption{padding:16px 22px}
+.toolbar{row-gap:12px;flex-wrap:wrap}
+.toolbar div{background:#eef3ef;border-radius:10px;padding:4px;display:flex}
+.toolbar button{padding:9px 14px;border-radius:8px;color:var(--muted);font-size:.875rem}
+.toolbar [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 2px 5px #152e2b18}
+.toolbar [aria-pressed=false]:hover,.tools button:hover{background:#deede5;color:var(--teal)}
+.worktop{background:radial-gradient(#b6d6c9 1px,transparent 1px) 0 0/16px 16px,#e2f3ec;padding:6.25%;border-block:1px solid var(--line)}
+.stage{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;border-radius:5px;box-shadow:0 10px 20px #183e3426,0 0 0 1px #17463a0d;background:linear-gradient(#9bdbd2,#ffebbe 40%,#16665a 77%,#65b3a9)}
+.stage.checker{background:conic-gradient(#efefed 25%,white 0 50%,#efefed 0 75%,white 0) 0 0/22px 22px}
+canvas{display:block;width:100%;height:auto;border-radius:inherit}
+#selection{position:absolute;touch-action:none;cursor:grab;outline:1.5px solid transparent}
+#object{position:absolute;inset:0;width:100%;height:100%;cursor:inherit}
+#selection.selected,#selection:focus-within,#selection:hover{outline-color:#086752;box-shadow:0 0 0 2px #fff9,inset 0 0 0 1px #fff9}
+#selection i{width:32px;height:32px;position:absolute;display:grid;place-items:center;cursor:nwse-resize}
+#selection i:after{content:"";width:9px;height:9px;border-radius:2px;background:#fff;border:1.5px solid var(--teal);box-shadow:0 1px 2px #003e3322}
+#selection:not(.selected):not(:focus-within):not(:hover) i{display:none}
+#selection i:is([data-corner=nw],[data-corner=ne]){top:-16px}
+#selection i:is([data-corner=sw],[data-corner=se]){bottom:-16px}
+#selection i:is([data-corner=nw],[data-corner=sw]){left:-16px}
+#selection i:is([data-corner=se],[data-corner=ne]){right:-16px}
+#selection i:is([data-corner=sw],[data-corner=ne]){cursor:nesw-resize}
+#selection.dragging{cursor:grabbing}
+.caption{font-size:.875rem;line-height:1.45;color:var(--muted);min-height:60px;padding-block:10px;padding-right:14px}
+.tools{gap:3px}
+.tools button{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--teal)}
+.tools svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.about{width:min(90%,860px);margin:60px auto}
+.about .primary{margin-top:10px}
+.about h2{font-size:1.55rem;margin-top:38px;letter-spacing:-.04em;scroll-margin-top:24px}
+.about strong{color:var(--ink)}
+aside{background:#f3f6f3;border-left:3px solid var(--teal);line-height:1.6;padding:14px 18px}
+.repos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.repos a{padding:20px;background:#e6f4ee;border-radius:14px;color:#075747}
+.repos a:hover{background:#d0eddf}
+footer{flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--line);padding-top:24px;row-gap:20px}
+@media(max-width:1100px){
+ .toolbar{padding:14px 16px;font-size:.875rem}
+ .toolbar button{padding:9px 10px}
+ .caption{padding-inline:16px 8px}
+}
+@media(max-width:850px){
+ .home{display:block;width:min(90%,570px);padding:42px 0}
+ .demo{margin-top:32px}
+ .intro h1{font-size:clamp(2.75rem,11.6vw,3.875rem)}
+ .repos{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ header{padding:0 5%;height:64px}.subtitle,nav span{display:none}
+ .brand{font-size:1.375rem}.brand img{width:34px;height:34px}
+ .about{margin:36px auto}
+ p{font-size:1rem}
+ .intro p{margin-bottom:22px}
+ .intro h1{margin:16px 0}
+ .toolbar{padding:12px;column-gap:6px}
+ .caption{padding:10px 8px 10px 12px;font-size:.8125rem}
+ .toolbar button{padding:9px 8px}
+ .primary{padding:0 21px}
+ .actions{gap:18px;font-size:.9375rem}
+ .tools button{width:34px}
+}
+@media(max-width:430px),(min-width:851px) and (max-width:895px){
+ .toolbar strong{max-width:9ch}
+ .toolbar{flex-wrap:nowrap}
+}
+@media(max-width:360px){
+ .toolbar{flex-wrap:wrap}.toolbar strong{max-width:100%}
+ .toolbar div{width:100%}.toolbar button{flex:1}
+ .actions{gap:14px}.primary{padding:0 15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwNzY5NTciLz4KICA8cGF0aCBkPSJNNyAxOUExMiAxMiAwIDAgMSAxOSA3djEySDdabTE0IDBBMTIgMTIgMCAwIDEgMzMgN3YxMloiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNyAzM1YyMWgxMkExMiAxMiAwIDAgMSA3IDMzWiIgZmlsbD0iI2MzZmE4ZiIvPgo8L3N2Zz4K" width="40" height="40" alt="">Forma</a>
+    <span class="subtitle">Image Composition</span>
+    <nav><a href="index.html">Overview</a></nav>
+  </header>
+  <main class="about">
+    <h1>Forma Image Composition<span>.</span></h1>
+    <p>Forma brings a background and a subject together in one editor. You can work with a flat cutout or build a 3D model to change the viewing angle.</p>
+    <a class="primary" href="https://huggingface.co/spaces/harsh2325/Image_Composition" target="_blank" rel="noopener noreferrer">Visit Project</a>
+
+    <h2 id="guide">Using Forma</h2>
+    <p>Choose a background under <strong>Scene</strong> and an object under <strong>Subject</strong>. Upload photos or describe either layer in <strong>Generate with AI</strong>. Leave <strong>Auto-cut</strong> on to remove the subject’s original background.</p>
+    <p>Drag the subject into place. If a chair looks like it’s floating, line up the feet with the floor and move the shadow directly beneath them. Adjust its softness to match the light in the room.</p>
+    <p>Choose <strong>Export PNG</strong> to save the finished scene. If you built a 3D model, use <strong>Download GLB</strong> to save the object separately.</p>
+
+    <h2>Choosing a 3D model</h2>
+    <p><strong>Photo relief · Depth V2</strong> keeps the cutout’s outline and adds shallow depth. Try it for a chair with narrow legs or gaps between the rails. It works best from the front or at a slight angle.</p>
+    <p><strong>Detailed · TripoSG</strong> estimates the whole object so you can turn it around. <strong>Quick · TripoSR</strong> makes a faster first draft. Both models have to guess what the photo hides, so check the back before exporting.</p>
+    <aside>If you reach your ZeroGPU limit, you can still upload photos, remove backgrounds, build a photo relief on the CPU and export your scene.</aside>
+
+    <h2>Development</h2>
+    <p>Harsh Agrawal built Forma from an earlier image composition project. The current version runs on Hugging Face Spaces with Gradio. IS-Net separates the subject from its background, and Three.js renders the 3D preview in your browser.</p>
+    <div class="repos">
+      <a href="https://github.com/harshag2325/Image-Composition" target="_blank" rel="noopener noreferrer">Original repository</a>
+      <a href="https://huggingface.co/spaces/harsh2325/Image_Composition/tree/main" target="_blank" rel="noopener noreferrer">Updated repository</a>
+    </div>
+    <footer>
+      <a href="https://harshag2325.github.io/Portfolio/Home.html">Portfolio</a>
+      <a href="https://www.linkedin.com/in/harshag2325/">LinkedIn</a>
+      <a href="mailto:harshagrawal2325@gmail.com">Email</a>
+      <a href="https://github.com/harshag2325">GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

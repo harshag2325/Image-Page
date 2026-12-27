@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · Forma Image Composition</title>
+  <meta name="description" content="Move a balloon over a mountain lake, then open Forma to combine your own images, cut out a subject and build a 3D model.">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwNzY5NTciLz4KICA8cGF0aCBkPSJNNyAxOUExMiAxMiAwIDAgMSAxOSA3djEySDdabTE0IDBBMTIgMTIgMCAwIDEgMzMgN3YxMloiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNyAzM1YyMWgxMkExMiAxMiAwIDAgMSA3IDMzWiIgZmlsbD0iI2MzZmE4ZiIvPgo8L3N2Zz4K">
+  <style>
+*{box-sizing:border-box}
+:root{--ink:#152e2b;--teal:#076957;--muted:#526964;--line:#dce4e0}
+body{margin:0;background:#fff;color:var(--ink);font:1rem Arial,Helvetica,sans-serif}
+a,button{color:inherit;text-decoration:none;font-weight:600;transition:background-color .18s,color .18s}
+a:hover,button:hover,h1 span{color:var(--teal)}
+button{cursor:pointer;font:inherit;font-weight:600;border:none;background:transparent}
+:focus-visible{outline:3px solid #305deb;outline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,.brand,.primary,.toolbar,.caption,footer,.repos a,.actions,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:0 32px;height:76px;border-bottom:1px solid var(--line)}
+.brand{font-size:1.5625rem;letter-spacing:-.048em;gap:11px}
+.subtitle{margin-left:12px;padding:5px 22px;border-left:1px solid var(--line);color:var(--muted);font-size:.9375rem}
+nav{margin-left:auto;font-size:.9rem}
+nav a{padding:10px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.25rem,5vw,3.875rem);letter-spacing:-.05em;line-height:1.04}
+p{font-size:1.125rem;line-height:1.65;color:var(--muted);margin:14px 0}
+.actions{justify-content:flex-start;gap:26px;flex-wrap:wrap}
+.primary{display:inline-flex;justify-content:center;background:var(--teal);color:white;border-radius:13px;min-height:50px;padding:0 30px}
+.primary:hover{background:#034c3f;color:white}
+.home{display:grid;grid-template-columns:1fr 1.06fr;align-items:center;gap:6%;min-height:calc(100svh - 76px);width:min(88%,1190px);margin:auto;padding:44px 0}
+small{font:bold .8125rem monospace;text-transform:uppercase;letter-spacing:1.7px;color:var(--teal)}
+.intro h1{font-size:clamp(3rem,5.75vw,5.125rem);margin:20px 0;line-height:1}
+.intro p{max-width:43ch;margin-bottom:31px}
+.more{color:var(--teal);padding:12px 0}
+.more:hover,footer a:hover,nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.demo{border:1px solid var(--line);border-radius:22px;box-shadow:0 15px 45px #183e3410;overflow:hidden;min-width:0}
+.toolbar,.caption{padding:16px 22px}
+.toolbar{row-gap:12px;flex-wrap:wrap}
+.toolbar div{background:#eef3ef;border-radius:10px;padding:4px;display:flex}
+.toolbar button{padding:9px 14px;border-radius:8px;color:var(--muted);font-size:.875rem}
+.toolbar [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 2px 5px #152e2b18}
+.toolbar [aria-pressed=false]:hover,.tools button:hover{background:#deede5;color:var(--teal)}
+.worktop{background:radial-gradient(#b6d6c9 1px,transparent 1px) 0 0/16px 16px,#e2f3ec;padding:6.25%;border-block:1px solid var(--line)}
+.stage{position:relative;isolation:isolate;user-select:none;-webkit-user-select:none;border-radius:5px;box-shadow:0 10px 20px #183e3426,0 0 0 1px #17463a0d;background:linear-gradient(#9bdbd2,#ffebbe 40%,#16665a 77%,#65b3a9)}
+.stage.checker{background:conic-gradient(#efefed 25%,white 0 50%,#efefed 0 75%,white 0) 0 0/22px 22px}
+canvas{display:block;width:100%;height:auto;border-radius:inherit}
+#selection{position:absolute;touch-action:none;cursor:grab;outline:1.5px solid transparent}
+#object{position:absolute;inset:0;width:100%;height:100%;cursor:inherit}
+#selection.selected,#selection:focus-within,#selection:hover{outline-color:#086752;box-shadow:0 0 0 2px #fff9,inset 0 0 0 1px #fff9}
+#selection i{width:32px;height:32px;position:absolute;display:grid;place-items:center;cursor:nwse-resize}
+#selection i:after{content:"";width:9px;height:9px;border-radius:2px;background:#fff;border:1.5px solid var(--teal);box-shadow:0 1px 2px #003e3322}
+#selection:not(.selected):not(:focus-within):not(:hover) i{display:none}
+#selection i:is([data-corner=nw],[data-corner=ne]){top:-16px}
+#selection i:is([data-corner=sw],[data-corner=se]){bottom:-16px}
+#selection i:is([data-corner=nw],[data-corner=sw]){left:-16px}
+#selection i:is([data-corner=se],[data-corner=ne]){right:-16px}
+#selection i:is([data-corner=sw],[data-corner=ne]){cursor:nesw-resize}
+#selection.dragging{cursor:grabbing}
+.caption{font-size:.875rem;line-height:1.45;color:var(--muted);min-height:60px;padding-block:10px;padding-right:14px}
+.tools{gap:3px}
+.tools button{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:var(--teal)}
+.tools svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.about{width:min(90%,860px);margin:60px auto}
+.about .primary{margin-top:10px}
+.about h2{font-size:1.55rem;margin-top:38px;letter-spacing:-.04em;scroll-margin-top:24px}
+.about strong{color:var(--ink)}
+aside{background:#f3f6f3;border-left:3px solid var(--teal);line-height:1.6;padding:14px 18px}
+.repos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.repos a{padding:20px;background:#e6f4ee;border-radius:14px;color:#075747}
+.repos a:hover{background:#d0eddf}
+footer{flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--line);padding-top:24px;row-gap:20px}
+@media(max-width:1100px){
+ .toolbar{padding:14px 16px;font-size:.875rem}
+ .toolbar button{padding:9px 10px}
+ .caption{padding-inline:16px 8px}
+}
+@media(max-width:850px){
+ .home{display:block;width:min(90%,570px);padding:42px 0}
+ .demo{margin-top:32px}
+ .intro h1{font-size:clamp(2.75rem,11.6vw,3.875rem)}
+ .repos{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ header{padding:0 5%;height:64px}.subtitle,nav span{display:none}
+ .brand{font-size:1.375rem}.brand img{width:34px;height:34px}
+ .about{margin:36px auto}
+ p{font-size:1rem}
+ .intro p{margin-bottom:22px}
+ .intro h1{margin:16px 0}
+ .toolbar{padding:12px;column-gap:6px}
+ .caption{padding:10px 8px 10px 12px;font-size:.8125rem}
+ .toolbar button{padding:9px 8px}
+ .primary{padding:0 21px}
+ .actions{gap:18px;font-size:.9375rem}
+ .tools button{width:34px}
+}
+@media(max-width:430px),(min-width:851px) and (max-width:895px){
+ .toolbar strong{max-width:9ch}
+ .toolbar{flex-wrap:nowrap}
+}
+@media(max-width:360px){
+ .toolbar{flex-wrap:wrap}.toolbar strong{max-width:100%}
+ .toolbar div{width:100%}.toolbar button{flex:1}
+ .actions{gap:14px}.primary{padding:0 15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none}}
+</style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+CiAgPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iMTIiIGZpbGw9IiMwNzY5NTciLz4KICA8cGF0aCBkPSJNNyAxOUExMiAxMiAwIDAgMSAxOSA3djEySDdabTE0IDBBMTIgMTIgMCAwIDEgMzMgN3YxMloiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNNyAzM1YyMWgxMkExMiAxMiAwIDAgMSA3IDMzWiIgZmlsbD0iI2MzZmE4ZiIvPgo8L3N2Zz4K" width="40" height="40" alt="">Forma</a>
+    <span class="subtitle">Image Composition</span>
+    <nav><a href="know.html">About<span> the project</span></a></nav>
+  </header>
+  <main class="home">
+    <section class="intro">
+      <small>Forma Image Composition</small>
+      <h1>Two images<span>.</span><br>One scene<span>.</span></h1>
+      <p>Place a subject in a new setting. Adjust the light and shadows, then export the scene as a PNG or turn the subject into a 3D model.</p>
+      <div class="actions">
+        <a class="primary" href="https://huggingface.co/spaces/harsh2325/Image_Composition" target="_blank" rel="noopener noreferrer">Visit Project</a>
+        <a class="more" href="know.html#guide">How it works</a>
+      </div>
+    </section>
+    <section class="demo" aria-label="Interactive sample composition">
+      <div class="toolbar">
+        <strong>Sample composition</strong>
+        <div role="group" aria-label="Preview mode">
+          <button type="button" aria-pressed="false" data-mode="scene">Scene</button>
+          <button type="button" aria-pressed="false" data-mode="subject">Subject</button>
+          <button type="button" aria-pressed="true" data-mode="blend">Blend</button>
+        </div>
+      </div>
+      <div class="worktop">
+        <div class="stage">
+          <canvas width="1440" height="1200" id="sample" aria-label="An orange and cream hot air balloon over a turquoise mountain lake" role="img"></canvas>
+          <div id="selection" class="selected" hidden>
+            <button type="button" id="object" aria-label="Balloon position and size" aria-describedby="controls"></button>
+            <i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i>
+          </div>
+        </div>
+      </div>
+      <div class="caption">
+        <span id="hint">Drawing the sample…</span>
+        <div class="tools">
+          <button type="button" id="reset" aria-label="Reset sample" title="Reset sample">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 .7 8"/></svg>
+          </button>
+          <button type="button" id="download" title="Save sample PNG" aria-label="Save sample PNG">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <span class="sr" id="controls">Use the arrow keys to move the balloon. Press plus or minus to resize it. Press Escape to hide the frame.</span>
+      <span class="sr" id="status" role="status"></span>
+      <noscript>Enable JavaScript to try the sample.</noscript>
+    </section>
+  </main>
+<script>
+// Two independent, locally rendered layers. The preview and PNG use the same artwork.
+function makeLayers() {
+  const create = (w, h) => {
+    const el = document.createElement('canvas')
+    el.width = w
+    el.height = h
+    return el.getContext('2d')
+  }
+  let ctx = create(1440,1200), seed = 268
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  const fill = (path,color) => {
+    ctx.fillStyle = color
+    ctx.fill(new Path2D(path))
+  }
+  const line = (path,color,width=1) => {
+    ctx.lineWidth = width
+    ctx.strokeStyle = color
+    ctx.stroke(new Path2D(path))
+  }
+  const gradient = (y0,y1,...colors) => {
+    const g = ctx.createLinearGradient(0,y0,0,y1)
+    colors.forEach((s,i) => g.addColorStop(i/(colors.length-1),s))
+    return g
+  }
+  const grain = strength => {
+    const {width:w,height:h} = ctx.canvas
+    const a = ctx.getImageData(0,0,w,h)
+    for (let i=0;i<a.data.length;i+=4) {
+      const v = strength * (rand() - .5)
+      for(let j=0;j<3;j++) a.data[i+j]+=v
+    }
+    ctx.putImageData(a,0,0)
+  }
+  // Morning sky and long, thin strips of backlit cloud.
+  ctx.fillStyle = gradient(0,650,'#61b9c2','#acdcd5','#fce5b7','#ffaf74')
+  ctx.fillRect(0,0,1440,1200)
+  const glow=ctx.createRadialGradient(330,339,104,330,339,525)
+  glow.addColorStop(0,'#fff2bfad')
+  glow.addColorStop(1,'#fff0bd00')
+  ctx.fillStyle=glow
+  ctx.fillRect(0,0,1440,820)
+  ctx.beginPath()
+  ctx.arc(330,339,107,0,2*Math.PI)
+  ctx.fillStyle='#fffbe2'
+  ctx.fill()
+  function cloud(x,y,s,opacity) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(s,s)
+    ctx.globalAlpha=opacity
+    fill('M-200 0Q-185 -5 -126 -7Q-93 -19 -61 -17Q-42 -41 -15 -38Q21 -39 35 -19Q72 -25 94 -10Q117 -12 126 -6L215 -2Q64 0 -200 0','#fff8db')
+    fill('M-201 5 Q-61 2 44 5L-127 8ZM69 6L258 6L135 9Z','#fffadd')
+    ctx.restore()
+  }
+  cloud(32,171,1.15,.78)
+  cloud(142,194,1.45,.78)
+  cloud(463,139,.57,.69)
+  cloud(1370,213,1.65,.77)
+  cloud(1212,235,.84,.51)
+  cloud(1401,302,1.62,.65)
+  cloud(48,367,1.28,.78)
+  cloud(541,319,.64,.71)
+  for (const [x,y,s] of [[479,231,.98],[541,197,.73],[580,249,.5],[1114,362,.7],[1163,329,.45]]) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(s,s)
+    ctx.rotate(-.18)
+    fill('M-28 -7Q-12 -9 0 3Q10 -9 26 -8Q9 -3 0 11Q-11 -4 -28 -7','#244549')
+    ctx.restore()
+  }
+
+  // Receding ridges are subdivided with a seeded displacement for a broken skyline.
+  function edge(points,roughness) {
+    const yValues=[]
+    function segment(x,y,x1,y1){
+      if(x1-x<=1){yValues[x]=y;return}
+      const mid=(x+x1)>>1, h=(y+y1)/2+(rand()-.5)*Math.pow(x1-x,.66)*roughness
+      segment(x,y,mid,h)
+      segment(mid,h,x1,y1)
+    }
+    for(let j=1;j<points.length;j++)segment(...points[j-1],...points[j])
+    yValues[1440]=points[points.length-1][1]
+    return yValues
+  }
+  function ridge(points,color,rough=1.3,base=920) {
+    const values=edge(points,rough)
+    let d='M0 '+base
+    for(let x=0;x<=1440;x++) d+='L'+x+' '+values[x].toFixed(1)
+    fill(d+'V'+base+'Z',color)
+    return values
+  }
+  ridge([[0,452],[194,374],[360,492],[503,412],[569,459],[699,378],[840,492],[1060,430],[1293,365],[1440,465]],'#e8b795')
+  ridge([[0,418],[112,354],[207,420],[326,500],[468,454],[562,493],[613,446],[701,525],[901,438],[1095,511],[1362,351],[1440,336]],gradient(390,749,'#b79591','#ffd09b'),2)
+  function mountain(x,y,s,mirror) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(s*mirror,s)
+    fill('M-470 407L-298 238L-239 219L-142 99L-109 103L-23 15L0 0L30 43L57 62L82 106L106 114L211 251L258 256L432 403Z',gradient(0,380,'#526d7b','#a1b8b1'))
+    fill('M-470 407L-298 238L-239 219L-142 99L-109 103L-23 15L0 0L-54 111L-45 112L-71 173L-145 226L-138 247L-240 277Z','#edac80')
+    fill('M-139 220L-112 164L-141 189L-97 123L-138 146L-115 110L-145 113L-189 181L-234 226L-148 193Z M5 52L39 102L44 141L98 197L51 133L50 109Z M-37 146L-62 199L-164 270L-82 232L-19 169L4 114Z','#d48f72')
+    fill('M-238 219L-142 99L-109 103L-23 15L0 0L30 43L58 63L82 106L106 114L138 158L97 136L62 118L40 81L39 116L11 86L-5 41L-4 88L-36 117L-15 70L-57 114L-69 101L-131 155L-121 129L-153 137Z','#fff0cd')
+    fill('M0 0L30 43L58 63L82 106L106 114L138 158L97 136L62 118L40 81L39 116L11 86L-5 41L-4 88L-36 117L-26 95L-18 39Z','#b6d1cc')
+    fill('M-121 255L-61 242L-17 191L-28 233L-93 266Z M-207 187L-234 202L-278 249L-250 221L-233 225Z','#ffdaaa')
+    ctx.restore()
+  }
+  mountain(560,501,.64,1)
+  mountain(1165,414,.84,-1)
+  mountain(191,383,1.08,1)
+  ridge([[0,595],[174,642],[293,572],[464,652],[617,606],[784,682],[1003,595],[1182,638],[1440,482]],gradient(531,834,'#55888b','#bdc8af'),1.58)
+  ridge([[0,527],[178,616],[354,649],[509,714],[728,738],[986,667],[1129,602],[1327,572],[1440,476]],gradient(490,829,'#327479','#92b9a5'),1.09)
+
+  // A pine is a trunk with irregular pairs of spreading boughs.
+  function pineShape() {
+    const lean=rand()*4-2
+    let d='M-1.1 1L'+lean+' -100L1.2 1Z'
+    const width=9+rand()*9
+    for(let i=0;i<23;i++){
+      const t=i/23, a=t*76-99
+      for(const sign of [1,-1]){
+        const w=sign*(.9+width*Math.pow(t,.83)*(.58+rand()*.53))
+        const o=lean*(1-t)
+        d+='M'+o+' '+a+'l'+w*.48+' 5 '+w*.04+' -1.5 '+w*.48+' 6 -1 -.1 2 3 -3 -1 1.5 2.5 -2 -1.5L'+o+' '+(a+9)+'Z'
+      }
+    }
+    // Opposing branches overlap the stem.
+    return new Path2D(d)
+  }
+  // Reuse silhouettes, especially for the small trees on distant ridges.
+  const seedBefore = seed
+  const trees = Array.from({length:18},pineShape)
+  seed = seedBefore
+  function pine(x,y,h,color) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(h/100,h/100)
+    ctx.fillStyle=color
+    ctx.fill(trees[Math.floor(rand()*trees.length)])
+    ctx.restore()
+  }
+  function forest(points,color,base,height,spacing) {
+    const heights=ridge(points,color,1.1,base)
+    for(let x=0;x<=1440;x+=Math.ceil(spacing*(.45+rand()))) {
+      const n=typeof height==='function'?height(x):height
+      if(n>0)pine(x,heights[x]+n*.14,n*(.25+.75*rand()),color)
+    }
+  }
+  forest([[0,645],[135,681],[277,735],[461,757],[639,787],[785,771],[970,733],[1111,714],[1259,652],[1440,585]],'#477e75',830,29,4)
+  forest([[0,680],[167,739],[295,782],[560,821],[774,842],[927,791],[1184,752],[1352,681],[1440,665]],'#24605e',850,x=>14+Math.pow(Math.abs(x-720)/720,1.1)*93,7)
+  // Reflected hills and sun on the lake.
+  ctx.save()
+  ctx.translate(0,1700)
+  ctx.scale(1,-1)
+  ctx.drawImage(ctx.canvas,0,0,1440,850,0,0,1440,850)
+  ctx.restore()
+  ctx.fillStyle=gradient(850,1200,'#c6eaceaa','#4caa9cdc','#107375f7')
+  ctx.fillRect(0,850,1440,350)
+  for(let i=0;i<760;i++){
+    const y=850+rand()**1.7*354, x=rand()*1440
+    ctx.fillStyle=rand()<.5?'#074a551d':'#ffefbf50'
+    ctx.fillRect(x,y,rand()*95*(y/1040),rand()*2.5)
+  }
+  for(let i=0;i<160;i++){
+    let y=850+rand()**1.7*320
+    ctx.fillStyle='#ffefb989'
+    ctx.fillRect(290+(rand()-.5)*(130+y-850),y,rand()*90,rand()*3)
+  }
+  // Peninsulas, headlands, and larger trees at the near water's edge.
+  fill('M0 738Q173 846 592 856L548 865L663 869L0 898Z','#174f4a')
+  fill('M1440 728Q1238 864 874 873L931 879L853 886L1440 922Z','#124a48')
+  for(let k=0;k<150;k++){
+    let x=rand()**1.4*526
+    pine(x,862,18+rand()*(1-x/552)*143,'#174f4a')
+    pine(1440-x,885,16+rand()*(1-x/543)*181,'#124a48')
+  }
+  fill('M0 941L68 953L120 982L204 992L293 1047L394 1063L439 1096L496 1104L553 1134L0 1164Z','#1f6254')
+  fill('M1440 803L1319 938L1243 961L1150 1014L1100 1014L1039 1058L970 1064L923 1085L1440 1137Z','#1c5951')
+  for(let k=0;k<96;k++){
+    const x=rand()*450
+    pine(x,1004+x*.35,(.25+rand())*(450-x)*.44,'#1f6254')
+    pine(1440-x,942+x*.36,(.25+rand())*(450-x)*.6,'#1c5951')
+  }
+  fill('M0 1010Q280 1065 439 1153L621 1200H0Z M1440 913L1324 1025L1246 1035L1164 1106L1063 1118L914 1200H1440Z','#0a3b3c')
+  for (const [x,y,h] of [[5,1067,512],[82,1092,387],[144,1102,278],[206,1110,351],[281,1158,184],[343,1163,203],[412,1180,106],[1075,1170,189],[1138,1144,236],[1206,1130,355],[1312,1090,560],[1377,1065,337],[1433,1013,610]]) pine(x,y,h,'#0a3b3c')
+  grain(13)
+  const scene=ctx.canvas
+
+  // Curved fabric gores, suspension lines and wicker basket.
+  ctx=create(640,840)
+  for(const x of [247,273,321,367,393]){
+    line('M'+x+' 647L'+(320+(x-320)*.61)+' 773','#38272b',6)
+  }
+  fill('M274 750H366L360 835Q321 844 280 835Z',gradient(750,840,'#542621','#bf652d','#723822'))
+  fill('M330 766H366L360 835L329 839Z','#35172a66')
+  for(let j=0;j<8;j++)line('M283 '+(782+j*7)+'q34 3 74 0','#ffd67866',2)
+  for(let x=285;x<361;x+=12)line('M'+x+' 775v60','#56192988',2)
+  fill('M265 764H375V780H265Z','#45252b')
+  fill('M277 727H363V737H277Z','#3b2730')
+  const path=(offset,j)=>{
+    const x=317*offset
+    return 'M320 2C'+(320+x*.62)+' 2 '+(320+x)+' 111 '+(320+x)+' 294Q'+(320+x)+' 444 '+(320+x*.22)+' 657Q320 '+(681+j)+' '+(320-x*.22)+' 657Q'+(320-x)+' 444 '+(320-x)+' 294C'+(320-x)+' 111 '+(320-x*.62)+' 2 320 2Z'
+  }
+  const offsets=[1,.956,.822,.619,.365,.088]
+  offsets.forEach((offset,i)=>{
+    const d=path(offset,i)
+    fill(d,i%2?gradient(0,665,'#fff7ca','#fff4c3','#efac62'):gradient(0,655,'#ff9c31','#ff561a','#d52610'))
+    line(d,'#96321980',2)
+  })
+  ctx.globalCompositeOperation='source-atop'
+  let shine=ctx.createRadialGradient(168,169,34,191,193,457)
+  shine.addColorStop(0,'#fff39a77')
+  shine.addColorStop(.42,'#ffcf6700')
+  shine.addColorStop(.79,'#72143345')
+  shine.addColorStop(1,'#3d17299e')
+  ctx.fillStyle=shine
+  ctx.fillRect(0,0,640,681)
+  for(let k=0;k<15;k++){
+    const y=60+k*40
+    line('M0 '+y+'Q320 '+(y+(k-6)*11)+' 640 '+y,'#8a2b2232',1.4)
+  }
+  ctx.globalCompositeOperation='source-over'
+  fill('M242 640Q319 654 398 640L379 692Q320 701 261 692Z',gradient(640,696,'#92281c','#451b25'))
+  line('M256 675Q320 687 384 675','#ed9035',7)
+  grain(16)
+  return {scene,subject:ctx.canvas}
+}
+
+'use strict'
+;(() => {
+  const canvas = document.querySelector('#sample')
+  const ctx = canvas.getContext('2d')
+  const frame = document.querySelector('#selection')
+  const handle = document.querySelector('#object')
+  const modes = document.querySelectorAll('[data-mode]')
+  const stage = document.querySelector('.stage')
+  const hint = document.querySelector('#hint')
+  const status = document.querySelector('#status')
+  const {scene,subject} = makeLayers()
+  const {width:W,height:H} = canvas
+  const ratio = subject.height/subject.width
+  const start = {x:842,y:473,w:459}
+  const edge = 22, min = 164, max = 770
+  let pos = {...start}, mode = 'blend', drag = null
+  const clamp = (v,lo,hi) => Math.max(lo, Math.min(v,hi))
+  function render() {
+    const {x,y,w}=pos, h=w*ratio
+    ctx.clearRect(0,0,W,H)
+    if(mode!=='subject') ctx.drawImage(scene,0,0)
+    if(mode!=='scene') ctx.drawImage(subject,x-w/2,y-h/2,w,h)
+    Object.assign(frame.style,{
+      width:100*(w+edge)/W+'%', height:100*(h+edge)/H+'%',
+      left:100*(x-(w+edge)/2)/W+'%', top:100*(y-(h+edge)/2)/H+'%'
+    })
+  }
+  function place(x,y,w) {
+    const mx=w/2+edge, my=w*ratio/2+edge
+    pos={x:clamp(x,mx,W-mx),y:clamp(y,my,H-my),w}
+    render()
+  }
+  function report() {
+    status.textContent='Balloon at '+Math.round(pos.x/W*100)+'% across, '+Math.round(pos.y/H*100)+'% down. Width '+Math.round(pos.w/W*100)+'%.'
+  }
+  function changeMode(next) {
+    drag=null
+    mode=next
+    frame.classList.remove('dragging')
+    frame.hidden=mode==='scene'
+    stage.classList.toggle('checker',mode==='subject')
+    frame.classList.toggle('selected',mode==='blend')
+    for(const btn of modes) btn.setAttribute('aria-pressed',String(mode===btn.dataset.mode))
+    const descriptions = {
+      blend:'An orange and cream hot air balloon over a turquoise mountain lake',
+      scene:'Sunrise over a mountain lake lined with evergreen trees',
+      subject:'Orange and cream hot air balloon with a transparent background'
+    }
+    canvas.setAttribute('aria-label',descriptions[mode])
+    hint.textContent=mode==='scene'?'Select Blend to place the balloon.':mode==='subject'?
+      'The checkerboard shows transparency.':'Drag the balloon or resize it from a corner.'
+    render()
+  }
+  for(const btn of modes) btn.addEventListener('click',()=>changeMode(btn.dataset.mode))
+
+  // Compute pointer deltas in the full-resolution coordinate system.
+  const select = () => frame.classList.add('selected')
+  frame.addEventListener('pointerdown',e=>{
+    if(drag || e.button!==0 || !e.isPrimary) return
+    select()
+    const corner=e.target.dataset.corner
+    drag={...pos,id:e.pointerId,px:e.clientX,py:e.clientY,box:canvas.getBoundingClientRect(),corner}
+    frame.setPointerCapture(e.pointerId)
+    frame.classList.toggle('dragging',!corner)
+    e.preventDefault()
+  })
+  frame.addEventListener('pointermove',e=>{
+    if(!drag || e.pointerId!==drag.id) return
+    const {px,py,box,corner,w,x,y}=drag
+    const dx=(e.clientX-px)*W/box.width, dy=(e.clientY-py)*H/box.height
+    if(!corner) return place(x+dx,y+dy,w)
+    const sx=corner.endsWith('e')?1:-1, sy=corner.startsWith('s')?1:-1
+    const ax=x-sx*w/2, ay=y-sy*w*ratio/2
+    const roomX=(sx>0?W-ax:ax)-edge, roomY=(sy>0?H-ay:ay)-edge
+    const size=clamp(w+(dx*sx+dy*sy*ratio)/(1+ratio*ratio),min,Math.min(max,roomX,roomY/ratio))
+    place(ax+sx*size/2,ay+sy*size*ratio/2,size)
+  })
+  frame.addEventListener('lostpointercapture',()=>{
+    frame.classList.remove('dragging')
+    drag=null
+    report()
+  })
+  canvas.addEventListener('pointerdown',()=>{
+    frame.classList.remove('selected')
+    handle.blur()
+  })
+  handle.addEventListener('focus',select)
+  handle.addEventListener('keydown',event=>{
+    let {x,y,w}=pos
+    const step=event.shiftKey?36:9
+    switch(event.key) {
+      case 'ArrowUp': y-=step;break
+      case 'ArrowDown': y+=step;break
+      case 'ArrowRight': x+=step;break
+      case 'ArrowLeft': x-=step;break
+      case '+':case '=': w+=step*2;break
+      case '-':case '_': w-=step*2;break
+      case 'Escape': frame.classList.remove('selected');handle.blur();return
+      default:return
+    }
+    event.preventDefault()
+    place(x,y,clamp(w,min,max))
+    report()
+  })
+  document.querySelector('#reset').addEventListener('click',()=>{
+    pos={...start}
+    changeMode('blend')
+    status.textContent='Sample reset.'
+  })
+  document.querySelector('#download').addEventListener('click',()=>{
+    const file='forma-'+mode+'.png'
+    canvas.toBlob(blob=>{
+      if(!blob){hint.textContent='Could not save the PNG. Please try again.';return}
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(blob)
+      a.download=file
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+    },'image/png')
+  })
+  changeMode('blend')
+})()
+
+</script>
+</body>
+</html>
